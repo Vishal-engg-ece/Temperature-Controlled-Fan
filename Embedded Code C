@@ -1,0 +1,67 @@
+#include <Wire.h>
+#include <LiquidCrystal_I2C.h>
+#include <DHT.h>
+
+#define DHTPIN 2
+#define DHTTYPE DHT11
+#define MOTOR_PIN 9
+
+DHT dht(DHTPIN, DHTTYPE);
+LiquidCrystal_I2C lcd(0x27, 16, 2);
+
+void setup() {
+  lcd.init();
+  lcd.backlight();
+
+  dht.begin();
+  pinMode(MOTOR_PIN, OUTPUT);
+
+  lcd.setCursor(0, 0);
+  lcd.print("Temperature");
+  lcd.setCursor(0, 1);
+  lcd.print("Controlled Fan");
+
+  delay(2500);
+  lcd.clear();
+}
+
+void loop() {
+  float temperature = dht.readTemperature();
+
+  if (isnan(temperature)) {
+    analogWrite(MOTOR_PIN, 0);
+    lcd.setCursor(0, 0);
+    lcd.print("Sensor Error    ");
+    lcd.setCursor(0, 1);
+    lcd.print("Fan Speed: 0    ");
+    delay(1000);
+    return;
+  }
+
+  int speed = 0;
+
+  if (temperature > 38) {
+    speed = 255;
+  }
+  else if (temperature > 35) {
+    speed = 180;
+  }
+  else if (temperature > 33) {
+    speed = 120;
+  }
+
+  analogWrite(MOTOR_PIN, speed);
+
+  lcd.setCursor(0, 0);
+  lcd.print("Temp: ");
+  lcd.print(temperature, 1);
+  lcd.write(byte(223));
+  lcd.print("C   ");
+
+  lcd.setCursor(0, 1);
+  lcd.print("Fan Speed: ");
+  lcd.print(speed);
+  lcd.print("   ");
+
+  delay(1000);
+}
