@@ -1,0 +1,22 @@
+Circuit connections:
+
+DHT11:
+VCC → Arduino 5V (only if supported by the sensor/module)
+GND → Arduino GND
+DATA → Arduino D2
+A bare DHT11 generally requires a pull-up resistor on DATA; many breakout modules already include one. Check the module documentation.
+
+16x2 I2C LCD:
+VCC → 5V
+GND → GND
+SDA → A4 on Arduino UNO
+SCL → A5 on Arduino UNO
+Default sketch address: 0x27; verify the actual module address.
+
+DC motor driver:
+Arduino D9 → driver PWM/enable input
+Arduino GND → driver logic GND/common reference
+Motor → driver output terminals
+External motor supply → driver motor-power input
+
+Select a driver based on the motor's rated voltage and stall current. Add flyback protection if it is not already built into the driver and is required for the motor type. Never drive the motor directly from D9. Do not assume every driver uses the same enable/input wiring; follow its datasheet.
